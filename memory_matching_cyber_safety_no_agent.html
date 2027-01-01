@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماموریت تشخیص پیام‌های مشکوک</title>
+<style>
+:root{--ink:#17324d;--blue:#147bc1;--green:#16834d;--line:#d7e7f3}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(135deg,#edf8ff,#f7f3ff 55%,#effcf4);min-height:100vh}
+button{font:inherit}.wrap{max-width:1050px;margin:auto;padding:20px 16px 34px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#1685d8,#7654c8);display:grid;place-items:center;color:white;font-size:25px}
+h1{font-size:clamp(20px,3vw,29px);margin:0 0 4px}.sub{font-size:13px;color:#60758b}.level{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 14px;font-size:13px;color:#526b82}
+.layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:stretch}.panel,
+.panel{padding:clamp(16px,3vw,27px)}
+
+
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 18px}.stat{background:#f6f8ff;border:1px solid #e3e7f5;border-radius:13px;padding:9px 15px;font-size:13px;font-weight:bold}
+h2{font-size:clamp(21px,3vw,27px);text-align:center;margin:8px 0}.intro{text-align:center;color:#60758b;line-height:2;font-size:14px;max-width:650px;margin:0 auto 15px}
+.btn{border:0;border-radius:13px;padding:12px 20px;font-weight:bold;cursor:pointer}.secondary{color:#31536f;background:#edf5fc;border:1px solid #d7e7f3}
+.center{text-align:center;margin:14px 0 3px}.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;max-width:690px;margin:18px auto 0}
+.card{border:2px solid #c8dff1;border-radius:16px;background:linear-gradient(145deg,#1685d8,#1265ad);min-height:116px;aspect-ratio:1.12;display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 0 #b9d5e8;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}.back{font-size:clamp(25px,4vw,36px);color:#fff}.front{display:none;flex-direction:column;align-items:center;gap:6px;color:#17324d}
+.symbol{font-size:clamp(30px,5vw,47px)}.label{font-size:clamp(10px,1.3vw,12px);font-weight:bold;line-height:1.5}
+.card.open{background:#f5fbff;border-color:#78b9e3;box-shadow:0 5px 0 #d9eaf6}.card.open .back,.card.matched .back{display:none}.card.open .front,.card.matched .front{display:flex}
+.card.matched{background:#effaf4;border-color:#51ad7a;box-shadow:0 5px 0 #ccebd8;cursor:default}.card:disabled{cursor:default}
+.message{min-height:28px;text-align:center;font-size:13px;color:#64798b;margin:13px 0 0;line-height:1.8}
+.done{display:none;text-align:center;padding:15px 5px}.done.show{display:block}.trophy{font-size:65px}.done p{line-height:2;color:#60758b}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.guide-copy{flex:1}.board{gap:8px}.card{min-height:78px;border-radius:12px}}
+@media(max-width:390px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}.card{min-height:88px}}
+</style></head><body><div class="wrap">
+<header><div class="brand"><div class="logo">🧠</div><div><h1>ماموریت تشخیص پیام‌های مشکوک</h1><div class="sub">چالش حافظه و هوشیاری دیجیتال</div></div></div><div class="level">ویژهٔ پایه‌های چهارم تا ششم</div></header>
+<div class="layout"><main class="panel">
+<section id="play"><h2>جفت کارت‌های مشابه را پیدا کن!</h2>
+<p class="intro">کارت‌ها را یکی‌یکی برگردان. هر بار دو کارت را ببین و تلاش کن تصویرهای مشابه را به خاطر بسپاری. با پیدا کردن هر جفت، آن دو کارت سبز می‌شوند.</p>
+<div class="stats"><div class="stat">جفت‌های پیدا شده: <span id="pairs">۰</span> از ۶</div><div class="stat">تعداد حرکت: <span id="moves">۰</span></div><div class="stat">زمان: <span id="time">۰:۰۰</span></div></div>
+<div class="board" id="board" aria-label="کارت‌های بازی حافظه"></div><p class="message" id="message" aria-live="polite">برای شروع، یک کارت را انتخاب کن.</p>
+<div class="center"><button class="btn secondary" id="restart">شروع دوباره</button></div></section>
+<section class="done" id="done"><div class="trophy">🏆</div><h2>ماموریت با موفقیت انجام شد!</h2><p id="result"></p><button class="btn secondary" id="again">دوباره تلاش می‌کنم</button></section>
+</main></div></div>
+<script>
+const cards = [{"symbol": "🎁", "label": "جایزهٔ وسوسه‌کننده"}, {"symbol": "🎁", "label": "جایزهٔ وسوسه‌کننده"}, {"symbol": "⏰", "label": "ایجاد عجله و ترس"}, {"symbol": "⏰", "label": "ایجاد عجله و ترس"}, {"symbol": "🔐", "label": "رمز و کد تأیید"}, {"symbol": "🔐", "label": "رمز و کد تأیید"}, {"symbol": "🔗", "label": "لینک ناشناس"}, {"symbol": "🔗", "label": "لینک ناشناس"}, {"symbol": "🕵️", "label": "هویت جعلی"}, {"symbol": "🕵️", "label": "هویت جعلی"}, {"symbol": "🛡️", "label": "رفتار امن"}, {"symbol": "🛡️", "label": "رفتار امن"}];
+const board=document.getElementById('board'),pairsEl=document.getElementById('pairs'),movesEl=document.getElementById('moves'),timeEl=document.getElementById('time'),message=document.getElementById('message');
+let first=null,second=null,lock=false,moves=0,pairs=0,seconds=0,timer=null,started=false;
+const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function timeText(s){return fa(Math.floor(s/60))+':'+fa(String(s%60).padStart(2,'0'))}
+function startTimer(){if(timer)return;timer=setInterval(()=>{seconds++;timeEl.textContent=timeText(seconds)},1000)}
+function render(){board.innerHTML='';shuffle(cards).forEach((item,i)=>{
+ const b=document.createElement('button');b.className='card';b.type='button';b.setAttribute('aria-label','کارت '+fa(i+1));
+ const back=document.createElement('span');back.className='back';back.textContent='🔒';
+ const front=document.createElement('span');front.className='front';
+ const symbol=document.createElement('span');symbol.className='symbol';symbol.textContent=item.symbol;
+ const label=document.createElement('span');label.className='label';label.textContent=item.label;
+ front.append(symbol,label);b.append(back,front);b.addEventListener('click',()=>flip(b,item));board.appendChild(b);
+})}
+function flip(button,item){
+ if(lock||button.classList.contains('open')||button.classList.contains('matched'))return;
+ if(!started){started=true;startTimer()}
+ button.classList.add('open');button.setAttribute('aria-label',item.label);
+ if(!first){first={button,item};message.textContent='حالا یک کارت دیگر انتخاب کن.';return}
+ second={button,item};moves++;movesEl.textContent=fa(moves);lock=true;
+ if(first.item.symbol===second.item.symbol){
+  first.button.classList.add('matched');second.button.classList.add('matched');first.button.disabled=true;second.button.disabled=true;pairs++;pairsEl.textContent=fa(pairs);
+  first=null;second=null;lock=false;message.textContent='یک جفت پیدا کردی! به خاطر سپردن کارت‌ها را ادامه بده.';if(pairs===6)finish();
+ }else{
+  message.textContent='این دو کارت مشابه نیستند. جای آن‌ها را به خاطر بسپار.';
+  setTimeout(()=>{first.button.classList.remove('open');second.button.classList.remove('open');first=null;second=null;lock=false;message.textContent='حالا جفت بعدی را پیدا کن.'},900);
+ }}
+function finish(){clearInterval(timer);timer=null;document.getElementById('play').style.display='none';document.getElementById('done').classList.add('show');document.getElementById('result').textContent='همهٔ ۶ جفت را در '+fa(moves)+' حرکت و '+timeText(seconds)+' پیدا کردی.'}
+function reset(){clearInterval(timer);timer=null;first=second=null;lock=false;moves=0;pairs=0;seconds=0;started=false;pairsEl.textContent='۰';movesEl.textContent='۰';timeEl.textContent='۰:۰۰';message.textContent='برای شروع، یک کارت را انتخاب کن.';document.getElementById('play').style.display='block';document.getElementById('done').classList.remove('show');render()}
+document.getElementById('restart').addEventListener('click',reset);document.getElementById('again').addEventListener('click',reset);render();
+</script></body></html>
